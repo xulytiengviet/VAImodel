@@ -14,6 +14,7 @@ Tải ZIP, giải nén và mở `index.html` bằng trình duyệt hiện đại
 | [Kiến trúc](https://xulytiengviet.github.io/VAImodel/#kien-truc) | Chọn một trong 88 lớp để theo đường đi của token và nhánh kết nối tắt. Sơ đồ phối cảnh nhóm thành phần theo chức năng. |
 | [Quy trình SOP](https://xulytiengviet.github.io/VAImodel/#quy-trinh) | Đọc đầu vào, thao tác, đầu ra, mục nghiệm thu và cách khắc phục của tám bước. Đánh dấu bước đã rà soát. |
 | [Đánh giá](https://xulytiengviet.github.io/VAImodel/#danh-gia) | So 19 chỉ số ở bốn mốc, PPL sau CPT, tra cứu pháp luật, lượng tử hóa, MTP và độ trễ. |
+| [Nhận định](https://xulytiengviet.github.io/VAImodel/#nhan-dinh) | Xem tỷ lệ khớp từng nguồn, khoảng ước tính ở 9 hạng mục, 12 phần còn thiếu và cơ cấu dữ liệu RLVR, OPD. |
 | [Mô phỏng](https://xulytiengviet.github.io/VAImodel/#mo-phong) | Thay số bước, lô, độ dài, tỷ lệ tiếng Việt, tốc độ cụm, định dạng, tải đầu vào, kích thước tệp và lượng đầu ra. |
 | [Tái lập](https://xulytiengviet.github.io/VAImodel/#tai-lap) | Huấn luyện bộ khôi phục dấu nhỏ. Xem đường mất mát, ma trận nhầm lẫn, từng dự đoán và tải trọng số. |
 
@@ -23,11 +24,20 @@ Tải ZIP, giải nén và mở `index.html` bằng trình duyệt hiện đại
 
 | Phạm vi | Cơ sở và giới hạn |
 | --- | --- |
-| Số liệu VAI-1.3 | [Báo cáo kỹ thuật v1, 03/12/2026](https://arxiv.org/abs/2612.05507v1) · §2–6, Hình 4, Bảng 1 và 4–10. Đây là kết quả của tác giả. |
-| Kiến trúc tham chiếu | [Cấu hình Base BF16 của NVIDIA](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16/blob/main/config.json), mốc 53c16ba và [tài liệu về các lớp](https://docs.nvidia.com/nemotron/nightly/nemotron/super3/pretrain.html). 40 lớp Mamba-2, 40 LatentMoE, 8 Attention. Chưa xác nhận trực tiếp cấu hình của checkpoint VAI-1.3. |
+| Số liệu VAI-1.3 | [Báo cáo kỹ thuật v1, 03/12/2026](https://arxiv.org/abs/2612.05507v1) · §2–6, Hình 4, Bảng 1–10. Đây là kết quả của tác giả. |
+| Kiến trúc tham chiếu | [Cấu hình Base BF16 của NVIDIA](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16/blob/53c16bae70d59ee9db0a21b5cd28c413ec9a7ddb/config.json), mốc 53c16ba và [tài liệu về các lớp](https://docs.nvidia.com/nemotron/nightly/nemotron/super3/pretrain.html). 40 lớp Mamba-2, 40 LatentMoE, 8 Attention. Chưa xác nhận trực tiếp cấu hình của checkpoint VAI-1.3. |
 | Dự đoán | Kế thừa cấu trúc mô hình nền là giả thuyết để đối chiếu. Không sử dụng các dự đoán 48 lớp, top-4/64, 256.000 đơn vị từ vựng làm số liệu đã công bố. Giá trị 0,35 token/byte chỉ là tham số thử. |
-| Phân phối | [Thông báo của Viettel AI](https://viettelai.vn/tin-tuc/viettel-phat-trien-mo-hinh-ai-chu-quyen-tren-nvidia-nemotron-huong-toi-ai-chuyen-biet-viet-nam) dẫn tới [Model Hub](https://platform.viettelai.vn/). Cần xác nhận quyền tải, giấy phép và phiên bản trực tiếp với nhà cung cấp. |
+| Phân phối | [Thông báo của Viettel AI](https://viettelai.vn/tin-tuc/viettel-phat-trien-mo-hinh-ai-chu-quyen-tren-nvidia-nemotron-huong-toi-ai-chuyen-biet-viet-nam) dẫn tới [Model Hub](https://platform.viettelai.vn/vi/models/VAI-Legal-1.3.3). Cần xác nhận quyền tải, giấy phép và phiên bản trực tiếp với nhà cung cấp. |
 | Nghiệm thu | Các giả định vận hành, quy tắc rà soát và kế hoạch đối chứng CVNSS4.0 do dự án đề xuất. |
+
+### Nhận định và cách kiểm tra tỷ lệ
+
+Ngày 23/12/2026, dự án đối chiếu **149/149 giá trị** của báo cáo, **22/22 trường** cấu hình nền NVIDIA và **19/19 điểm** bản cuối trên Model Hub. Cả ba mẫu đều khớp 100%. Nhóm 19 điểm còn nằm trong 149 giá trị của báo cáo. Không cộng ba mẫu hoặc suy rộng thành độ chính xác của mô hình.
+
+- `review.js` lưu các giá trị đối chiếu theo phiên bản nguồn, tách khỏi `model.js`. Mỗi lần mở trang, mã so khớp theo tên chỉ số và thứ tự cột. Tỷ lệ bằng số giá trị bằng nhau chia cho tổng giá trị trong mẫu nguồn. Không gọi dịch vụ suy luận.
+- Theo thứ tự hiển thị, tám nhóm của báo cáo gồm 36, 40, 8, 18, 5, 21, 3 và 18 giá trị. Cấu hình bỏ trường tên hiển thị và ánh xạ `pattern` sang `hybrid_override_pattern`. Mẫu Hub dùng cột cuối của 19 chỉ số. Cần kiểm tra lại từng nguồn trước khi sửa bản tham chiếu hoặc ngày đối chiếu.
+- `review-view.js` hiển thị khoảng ước tính định tính của dự án về mức đầy đủ thông tin. Không có thang điểm thống kê hoặc tỷ lệ thành công được đo. Trọng số và tái tạo toàn bộ mô hình để trống tỷ lệ. Hai nhóm dữ liệu hậu huấn luyện trong Bảng 2 và 3 được tính tổng độc lập, ngoài mẫu 149.
+- Tệp CSV nhận định có các cột riêng cho mức khớp, khoảng ước tính và tỷ lệ dữ liệu. JSON chứa kết quả so khớp, sai khác nếu có, bản tham chiếu, cơ cấu và căn cứ nhận định.
 
 ### Đọc đúng các con số
 

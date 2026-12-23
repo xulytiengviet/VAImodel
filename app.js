@@ -19,7 +19,8 @@ const nav=[
   ['quy-trinh','route','Quy trình SOP','Quy trình huấn luyện','Theo dõi từ dữ liệu đầu vào đến vận hành. Các bước nghiệm thu là đề xuất cho nhóm tái lập.'],
   ['danh-gia','chart','Đánh giá','Đo lường và đánh giá','Kết quả do nhóm tác giả VAI-1.3 công bố trong báo cáo kỹ thuật ngày 03/12/2026.'],
   ['tai-lap','flash','Tái lập','Thử nghiệm tiếng Việt','Kiểm tra dữ liệu, huấn luyện một mô hình nhỏ và đọc các lỗi còn lại ngay trong trình duyệt.'],
-  ['mo-phong','sliders','Mô phỏng','Mô phỏng kỹ thuật','Thay đổi tham số để tính lại ngân sách CPT, dung lượng trọng số và thời gian phục vụ.']
+  ['mo-phong','sliders','Mô phỏng','Mô phỏng kỹ thuật','Thay đổi tham số để tính lại ngân sách CPT, dung lượng trọng số và thời gian phục vụ.'],
+  ['nhan-dinh','target','Nhận định','Nhận định về VAI-1.3','Điều gì có thể tái lập từ tài liệu công khai và điều gì cần bằng chứng bổ sung?']
 ];
 let page=0, compare=1,stage=0,layer=1,metric='general',scenario={...defaults},progress=new Set(),experiment=null;
 let tokenText='Tôi đang học xử lý tiếng Việt ở Bến Tre.';
@@ -27,7 +28,7 @@ let lab={epochs:12,rate:0.15,seed:42};
 const metricLabels=['','Nemotron 3 Super Instruct','VAI-1.3-SFT','VAI-1.3-RLVR','VAI-1.3'];
 function header(){
   $('#header').innerHTML=`<div class="wrap top"><a href="#tong-quan" class="brand"><img src="assets/mark.svg" width="35" height="35" alt="">VAI<span>model</span></a>
-  <nav aria-label="Điều hướng chính">${nav.slice(0,5).map(([url,ic,name],i)=>`<a href="#${url}" ${page===i?'aria-current="page"':''}>${icon(ic)}<span>${i===2?'<span class="nav-long">Quy trình </span>SOP':name}</span></a>`).join('')}</nav>
+  <nav aria-label="Điều hướng chính">${nav.map(([url,ic,name],i)=>i===5?'':`<a href="#${url}" ${page===i?'aria-current="page"':''}>${icon(ic)}<span>${i===2?'<span class="nav-long">Quy trình </span>SOP':name}</span></a>`).join('')}</nav>
   <div class="utilities"><button class="plain" data-action="sources">${icon('book',19)}<span>Tài liệu</span></button><a class="github" title="Mã nguồn trên GitHub" aria-label="GitHub" href="${repo}" target="_blank" rel="noopener">${icon('git',25)}</a></div></div>`;
   $('#foot').innerHTML=`<div class="wrap"><span>VAImodel · Nghiên cứu độc lập, không phải sản phẩm chính thức của Viettel AI.</span><button data-action="sources" class="text">Nguồn và thuật ngữ ${icon('book',16)}</button></div>`;
 }
@@ -41,7 +42,7 @@ const kpi=[
   ['cpu','Tổng tham số','120','B','Quy mô mô hình nền','blue','120B là tên quy mô danh nghĩa của Nemotron 3 Super. Dung lượng lưu tệp còn phụ thuộc kiểu dữ liệu, các đầu phụ và hệ số lượng tử hóa.',3],
   ['bolt','Tham số hoạt động','12','B','Mỗi token · khoảng 10%','purple','Bộ định tuyến kích hoạt một phần chuyên gia cho mỗi token. Khi triển khai vẫn cần truy cập toàn bộ trọng số, kể cả chuyên gia chưa được chọn.',4],
   ['database','Token tiếng Việt','>80','B','Lượt qua các giai đoạn','teal','Đơn vị B tương ứng một tỷ lượt. Báo cáo tính số lần mô hình tiếp xúc với token qua các giai đoạn. Riêng CPT chiếm xấp xỉ 60 tỷ lượt. Chưa có số token Việt duy nhất.',0],
-  ['expand','Ngữ cảnh SFT','128','K','Mở rộng từ 8K token','orange','Độ dài tối đa được dùng ở giai đoạn tinh chỉnh có giám sát thứ hai. Cửa sổ phục vụ của từng phiên bản cần được kiểm tra riêng trên Model Hub.',0]
+  ['expand','Ngữ cảnh SFT','128','K','Model Hub · 512K token','orange','Mốc 128K dùng cho giai đoạn tinh chỉnh có giám sát thứ hai. Model Hub công bố cửa sổ dịch vụ 512K. Độ chính xác thực tế ở độ dài này cần được kiểm thử riêng.',2]
 ];
 function overview(){
   return `<div class="cards">${kpi.map(([ic,k,v,u,sub,color],i)=>`<button data-kpi="${i}" class="card kpi ${color}">
@@ -53,6 +54,7 @@ function overview(){
       <div id="chart"></div><div class="chart-foot"><span>Bảng 4–6 · Điểm trên thang 100</span>${goto('danh-gia','Tất cả chỉ số')}</div>
     </section></div>
   <section class="card pipeline">${head('route','Quy trình huấn luyện',goto('quy-trinh','Xem SOP'))}${flow(false)}</section>
+  ${assessmentPreview()}
   <section class="card block lessons">${head('book','Bài học cho xử lý tiếng Việt',goto('tai-lap','Thử nghiệm'))}${lessons()}</section>`;
 }
 function chart(){
@@ -113,7 +115,7 @@ function architecture(){
       ['Định tuyến','4 / 64','22 / 512 + 1 chung','num_experts_per_tok và n_routed_experts'],
       ['Từ vựng','256.000','131.072','vocab_size và tokenizer.json'],
       ['Embedding và LM head','Chung trọng số','Tách riêng','tie_word_embeddings và chỉ mục tensor'],
-      ['Ngữ cảnh','128K','1.048.576 vị trí','Đối chiếu cấu hình phục vụ với mốc SFT-128K']
+      ['Ngữ cảnh','128K','1.048.576 vị trí','SFT 128K · Model Hub công bố 512K']
     ])}
     ${note('Dự đoán làm việc là VAI-1.3 kế thừa cấu trúc nền. Báo cáo xác nhận điểm khởi đầu 120B-A12B. Chưa xác minh trực tiếp cấu hình và chỉ mục tensor của checkpoint VAI-1.3. Hình Nanbeige chỉ gợi ý cách trình bày.', 'warm')}
     </section>
@@ -137,6 +139,7 @@ function sop(){
     <section class="card block">${head('database','Thành phần dữ liệu CPT',goto('mo-phong','Thay tỷ lệ'))}
     <div class="two"><div><h3>Phân bổ toàn bộ token CPT</h3><div class="mix"><div style="width:60%">60% Việt</div><div style="width:40%">40% replay</div></div><p>Replay gồm nguồn đa ngữ, web tiếng Anh, khoa học, toán, mã và chỉ dẫn. Nên đo phần năng lực được giữ lại trên bộ đối chứng độc lập.</p>${pdf(12,'Hình 4 · Cơ cấu trong từng nhóm')}</div>
     <div><h3>Riêng trong phần tiếng Việt</h3>${mixChart()}</div></div></section>
+    ${postTrainingShares()}
     <section class="card block">${head('network','Quy trình đánh giá RAG tiếng Việt đề xuất')}
     ${runbook(['Chuẩn hóa câu hỏi','Truy xuất top-k','Kiểm nguồn và ngày','Sinh kèm trích dẫn','Chấm và rà lỗi'])}
     <p>Đóng băng kho tài liệu và đáp án tham chiếu theo phiên bản. Ghi mã tài liệu, đoạn khớp và số lần gọi công cụ. Đo Recall@k trước khi sinh, chấm đúng nguồn sau khi sinh và chuyển ca thiếu bằng chứng cho người duyệt. Tách điểm truy xuất đầu vào khỏi Document Recall ở câu trả lời cuối của Bảng 7.</p></section>`;
@@ -291,7 +294,7 @@ function modal(title,body,wide=false){
 function exportOptions(){
   if(page===5&&(!$('#sim').reportValidity()||!$('#tokenRatio').reportValidity())) return;
   modal('Xuất dữ liệu',`<p>Tải dữ liệu để đối chiếu hoặc tính lại. Số đo trong báo cáo được lưu riêng với các giả định.</p>
-  <div class="exports">${[['json','file','Báo cáo và cấu hình','JSON · Kết quả, tham số, tiến độ SOP và nguồn'],['csv','chart','Bảng so sánh năng lực','CSV · 19 phép đo, 4 mốc đánh giá'],['svg','layers','Sơ đồ kiến trúc nền','SVG · Hình vector có thể phóng to'],['sop','route','Quy trình và nghiệm thu','Markdown · 8 bước và trạng thái rà soát']].map(([id,ic,t,h])=>`<button data-action="${id}">${icon(ic,21)}<span><b>${t}</b><small>${h}</small></span>${icon('download')}</button>`).join('')}</div>
+  <div class="exports">${[['json','file','Báo cáo và cấu hình','JSON · Kết quả, tham số, tiến độ SOP và nguồn'],['review-csv','target','Nhận định và tỷ lệ','CSV · Tỷ lệ khớp, ước tính và cơ cấu RLVR, OPD'],['csv','chart','Bảng so sánh năng lực','CSV · 19 phép đo, 4 mốc đánh giá'],['svg','layers','Sơ đồ kiến trúc nền','SVG · Hình vector có thể phóng to'],['sop','route','Quy trình và nghiệm thu','Markdown · 8 bước và trạng thái rà soát']].map(([id,ic,t,h])=>`<button data-action="${id}">${icon(ic,21)}<span><b>${t}</b><small>${h}</small></span>${icon('download')}</button>`).join('')}</div>
   <label class="import">Mở lại cấu hình từ tệp JSON đã xuất<input id="import" type="file" accept="application/json,.json"></label><p id="fileError" role="alert"></p>`);
 }
 function showSources(){
@@ -306,10 +309,16 @@ function perform(action){
     case 'sources':return showSources();
     case 'close':return dialog.close();
     case 'export':return exportOptions();
+    case 'toggle-estimates':{
+      const rows=$$('.interval'),open=rows.some(row=>!row.open);
+      rows.forEach(row=>{row.open=open;});
+      return;
+    }
+    case 'review-csv':save('VAI-1.3-Nhan-dinh.csv',Review.csv(Model),'text/csv;charset=utf-8');break;
     case 'reset':scenario={...defaults};return render(true);
     case 'zoom':return modal('Nhóm thành phần · Nemotron 3 Super',`<div class="drawing">${stack()}</div><p>Minh họa theo nhóm chức năng. Xem bản đồ 88 lớp để theo thứ tự xen kẽ thực tế của mô hình nền.</p><div class="inline"><button class="btn" data-action="svg">${icon('download')} Tải SVG</button>${goto('kien-truc','Bản đồ lớp')}</div>`,true);
     case 'weights':return json('trong-so-thi-nghiem.json',{task:'ban-softmax-v1',train:Model.train,test:Model.test,...experiment});
-    case 'json':json('VAImodel.json',{version:1,sources,baseReference:base,reported:{schema:{benchmarks:['benchmark',...metricLabels.slice(1)],legal:['level','p_rlvr','r_rlvr','f1_rlvr','p_final','r_final','f1_final'],ppl:['dataset','base','cpt'],quality:['metric','BF16','FP8','NVFP4'],mtp:{tpsPerGpu:['off','on','healed'],meanCommit:['on','healed']},serving:['output_tokens_per_second_per_replica','ttft_p95_seconds','tpot_p50_ms'],mixture:['group','percent_within_vietnamese_CPT']},benchmarks,legal,ppl,quality,mtp,serving,mixture},scenario,estimates:simulate(scenario),reviewed:[...progress],pilot:experiment});break;
+    case 'json':json('VAImodel.json',{version:1,sources,baseReference:base,review:Review.data(Model),reported:{schema:{benchmarks:['benchmark',...metricLabels.slice(1)],legal:['level','p_rlvr','r_rlvr','f1_rlvr','p_final','r_final','f1_final'],ppl:['dataset','base','cpt'],quality:['metric','BF16','FP8','NVFP4'],mtp:{tpsPerGpu:['off','on','healed'],meanCommit:['on','healed']},serving:['output_tokens_per_second_per_replica','ttft_p95_seconds','tpot_p50_ms'],mixture:['group','percent_within_vietnamese_CPT']},benchmarks,legal,ppl,quality,mtp,serving,mixture},scenario,estimates:simulate(scenario),reviewed:[...progress],pilot:experiment});break;
     case 'csv':save('VAI-1.3-KPI.csv','\ufeff'+[['Benchmark',...metricLabels.slice(1),'Delta vs Nemotron Instruct'],...benchmarks.map(r=>[...r,(r[4]-r[1]).toFixed(2)])].map(r=>r.join(',')).join('\r\n'),'text/csv;charset=utf-8');break;
     case 'svg':save('Nemotron-3-Super-grouped.svg',stack().replace('viewBox="0 -10 660 368"','width="1320" height="792" viewBox="0 -10 660 396"').replace('</svg>','<text x="330" y="370" font-size="13" text-anchor="middle" fill="#405781">Nemotron 3 Super Base · Nhóm chức năng, không thể hiện thứ tự lớp</text></svg>').replaceAll('Đầu ra & MTP','Đầu ra &amp; MTP'),'image/svg+xml');break;
     case 'sop':save('VAI-1.3-SOP.md','# VAImodel · Quy trình tham khảo\n\nNguồn https://arxiv.org/abs/2612.05507v1\n\n'+stages.map(([k,,title,,ref,,input,method,out,gate,repair],i)=>`## ${i+1}. ${k} · ${title}\n\n${ref}\n\n${input}\n\n${method}\n\n${out}\n\n- [${progress.has(i)?'x':' '}] Nghiệm thu đề xuất. ${gate}\n\n${repair}`).join('\n\n'),'text/markdown;charset=utf-8');break;
@@ -322,7 +331,7 @@ function render(keep=false){
   const y=window.scrollY;
   document.title=nav[page][3]+' · VAImodel';
   header();
-  $('#main').innerHTML=title()+[overview,architecture,sop,assessment,reproduction,simulation][page]();
+  $('#main').innerHTML=title()+[overview,architecture,sop,assessment,reproduction,simulation,reviewPage][page]();
   if(page===0)chart();
   if(page===4)pilotResult();
   if(page===5){
@@ -334,6 +343,12 @@ function render(keep=false){
   }
   window.scrollTo(0,keep?y:0);
 }
+document.addEventListener('toggle',e=>{
+  if(e.target.matches?.('.interval')){
+    const button=$('[data-action="toggle-estimates"]');
+    if(button)button.textContent=$$('.interval').every(row=>row.open)?'Thu gọn tất cả':'Mở tất cả';
+  }
+},true);
 function jump(id){
   if(dialog.open)dialog.close();
   if(location.hash==='#'+id)render();else location.hash=id;

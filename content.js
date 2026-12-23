@@ -3,8 +3,8 @@ const Content = (() => {
   const sources = [
     ['Báo cáo VAI-1.3 · Viettel AI và NVIDIA','https://arxiv.org/abs/2612.05507v1','Bản v1, 03/12/2026. Dữ liệu, lịch huấn luyện và kết quả do nhóm tác giả báo cáo.'],
     ['Công bố của Viettel AI','https://viettelai.vn/tin-tuc/viettel-phat-trien-mo-hinh-ai-chu-quyen-tren-nvidia-nemotron-huong-toi-ai-chuyen-biet-viet-nam','Bối cảnh phát triển VAI-1.3 và đường dẫn Model Hub.'],
-    ['Viettel AI Model Hub','https://platform.viettelai.vn/','Tra cứu điều kiện truy cập từng phiên bản và giấy phép trước khi sử dụng.'],
-    ['Cấu hình Nemotron 3 Super Base BF16','https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16/blob/main/config.json','Cấu hình NVIDIA, bản ghi 53c16ba. Thứ tự lớp, số đầu chú ý, chiều ẩn và số chuyên gia.'],
+    ['Viettel AI Model Hub','https://platform.viettelai.vn/vi/models/VAI-Legal-1.3.3','Tên API VAI-1.3, ngữ cảnh 512K và 19 điểm đánh giá. Cần xác minh quyền tải trọng số và giấy phép riêng.'],
+    ['Cấu hình Nemotron 3 Super Base BF16','https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16/blob/53c16bae70d59ee9db0a21b5cd28c413ec9a7ddb/config.json','Cấu hình NVIDIA, bản ghi 53c16ba. Thứ tự lớp, số đầu chú ý, chiều ẩn và số chuyên gia.'],
     ['Kiến trúc và huấn luyện nền · NVIDIA','https://docs.nvidia.com/nemotron/nightly/nemotron/super3/pretrain.html','Các khối Mamba-2, LatentMoE, Attention và MTP.'],
     ['Báo cáo kỹ thuật Nemotron 3 Super','https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Super-Technical-Report.pdf','Mục 2.1 mô tả phép chiếu ẩn, định tuyến chuyên gia và dự đoán nhiều token.']
   ];
